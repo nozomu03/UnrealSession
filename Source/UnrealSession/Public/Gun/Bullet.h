@@ -36,8 +36,8 @@ protected:
 
 public:	
 	// Called every frame	
-	void Awake(FVector Direction);
-	void Awake(FVector Direction, float Spread);
+	UFUNCTION(BlueprintCallable)
+	void Awake(FVector Direction, float Spread = 0);
 	virtual void Tick(float DeltaTime) override;
 	virtual void Destroyed() override;
 

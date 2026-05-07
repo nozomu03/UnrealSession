@@ -6,6 +6,6 @@
 UTestDamageType::UTestDamageType()
 {
 	DamageImpulse = 5000.f;
-	bScaleMomentumByMass = true;
-	bCausedByWorld = true;
+	// bScaleMomentumByMass = true;
+	// bCausedByWorld = true;
 }

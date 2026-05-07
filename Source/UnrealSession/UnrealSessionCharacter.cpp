@@ -16,41 +16,19 @@
 #include "FireDamageType.h"
 #include "SGGunActor.h"
 #include "UnrealSession.h"
+#include "WeaponBase.h"
+#include "WeaponTemplateBase.h"
 #include "Kismet/KismetSystemLibrary.h"
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
 //////////////////////////////////////////////////////////////////////////
 // AUnrealSessionCharacter
 
-void AUnrealSessionCharacter::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
-	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-	if (OtherActor)
-	{
-		if (OtherActor->ActorHasTag("Weapon"))
-		{
-			if (ABaseGunActor* GunActor = Cast<ABaseGunActor>(OtherActor))
-			{
-				GunActor->SetAttached(true);
-				AttachedActor = GunActor;
-				GunActor->AttachToComponent
-				(
-					this->GetMesh(),
-					FAttachmentTransformRules::SnapToTargetIncludingScale,
-					FName("hand_r_Socket")
-				);
-				GunActor->SetColliderState(false);
-			}
-		}
-	}
-}
-
 AUnrealSessionCharacter::AUnrealSessionCharacter()
 {
 	// Set size for collision capsule
 	Collider = GetCapsuleComponent();
 	Collider->InitCapsuleSize(42.f, 96.0f);
-	Collider->OnComponentBeginOverlap.AddDynamic(this, &AUnrealSessionCharacter::OnOverlapBegin);
 		
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;
@@ -120,6 +98,8 @@ void AUnrealSessionCharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AUnrealSessionCharacter::Look);
 		
 		EnhancedInputComponent->BindAction(ShotAction, ETriggerEvent::Triggered, this, &AUnrealSessionCharacter::Shot);
+		
+		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AUnrealSessionCharacter::Reload);
 	}
 	else
 	{
@@ -173,21 +153,31 @@ void AUnrealSessionCharacter::Look(const FInputActionValue& Value)
 	}
 }
 
+void AUnrealSessionCharacter::SetAttachment(AWeaponBase* Attached)
+{
+	AttachedActor = Attached;
+}
+
 void AUnrealSessionCharacter::Shot(const FInputActionValue& Value)
 {
 	if (AttachedActor)
 	{
-		if (AttachedActor->GetCanShoot())
+		bool Status = AttachedActor->Fire();
+		if (Status)
 		{
-			SetSpringArmRotate(AttachedActor->GetRecoil()/2);
+			SetSpringArmRotate(AttachedActor->GetNowRecoil() / 2);
 		}
-		if (AttachedActor->IsA(ASGGunActor::StaticClass()))
-		{
-			if (ASGGunActor* ShotGunActor = Cast<ASGGunActor>(AttachedActor))
-			{
-				AttachedActor->Shot(GetActorLocation() + GetActorForwardVector() * 2000.f);
-			}
-		}
+		// if (AttachedActor->GetCanShoot())
+		// {
+		// 	SetSpringArmRotate(AttachedActor->GetRecoil()/2);
+		// }
+		// if (AttachedActor->IsA(ASGGunActor::StaticClass()))
+		// {
+		// 	if (ASGGunActor* ShotGunActor = Cast<ASGGunActor>(AttachedActor))
+		// 	{
+		// 		AttachedActor->Shot(GetActorLocation() + GetActorForwardVector() * 2000.f);
+		// 	}
+		// }
 	}
 	else
 	{
@@ -195,12 +185,22 @@ void AUnrealSessionCharacter::Shot(const FInputActionValue& Value)
 	}
 }
 
+void AUnrealSessionCharacter::Reload(const FInputActionValue& Value)
+{
+	if (AttachedActor)
+	{
+		if (AWeaponTemplateBase* Weapon = Cast<AWeaponTemplateBase>(AttachedActor))
+		{
+			Weapon->Reload();
+		}
+	}
+}
+
 float AUnrealSessionCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent,
                                           AController* EventInstigator, AActor* DamageCauser)
 {
 	float ActualDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
-	const UFireDamageType* FireDamage
-	= DamageEvent.DamageTypeClass->GetDefaultObject<UFireDamageType>();
+	const UFireDamageType* FireDamage = DamageEvent.DamageTypeClass->GetDefaultObject<UFireDamageType>();
 	if (FireDamage)
 	{
 		ActualDamage *= (1.f + FireDamage->ArmorPenetration);

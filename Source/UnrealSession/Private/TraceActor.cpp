@@ -69,7 +69,7 @@ void ATraceActor::EndAsyncTrace(const FTraceHandle& Handle, FTraceDatum& Data)
 			HitResult, 
 			GetInstigatorController(), 
 			this,
-			UTestDamageType::StaticClass()
+			UFireDamageType::StaticClass()
 		);
 	}
 }

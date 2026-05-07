@@ -31,6 +31,7 @@ protected:
 	void InitializeBullet();
 	
 public:	
+	UFUNCTION(BlueprintCallable)
 	ABullet* BorrowBullet(EAmmoType NowType);
 	void ReturnBullet(EAmmoType NowType, ABullet* BorrowBullet);
 };

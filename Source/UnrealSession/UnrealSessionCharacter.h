@@ -7,6 +7,7 @@
 #include "Logging/LogMacros.h"
 #include "UnrealSessionCharacter.generated.h"
 
+class AWeaponBase;
 class ABaseGunActor;
 class USpringArmComponent;
 class UCameraComponent;
@@ -48,15 +49,16 @@ class AUnrealSessionCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* ShotAction;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* ReloadAction;
+	
 	UPROPERTY(VisibleAnywhere, Category = Debug)
-	ABaseGunActor* AttachedActor;
+	AWeaponBase* AttachedActor;
 	
 	UPROPERTY(VisibleAnywhere, Category = Debug)
 	bool bCameraRecoil;
 
 public:
-	UFUNCTION()
-	void OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	AUnrealSessionCharacter();
 	
 
@@ -70,6 +72,8 @@ protected:
 	void Look(const FInputActionValue& Value);
 	
 	void Shot(const FInputActionValue& Value);
+	
+	void Reload(const FInputActionValue& Value);
 	
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
@@ -86,6 +90,9 @@ public:
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 	
-	void SetSpringArmRotate(float Yaw);
+	UFUNCTION(BlueprintCallable)
+	void SetAttachment(AWeaponBase* Attached);
+	UFUNCTION(BlueprintCallable)
+	void SetSpringArmRotate(float Pitch);
 };
 

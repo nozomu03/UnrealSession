@@ -35,19 +35,6 @@ void ABullet::BeginPlay()
 }
 
 
-void ABullet::Awake(FVector Direction)
-{
-	SpawnLocation = GetWorld()->GetFirstPlayerController()->GetPawn()->GetActorLocation();
-	SetActorLocation(SpawnLocation + GetWorld()->GetFirstPlayerController()->GetPawn()->GetActorForwardVector()*200.f);
-	Direction = (Direction - GetActorLocation()).GetSafeNormal();
-	ProjectileMovement->SetUpdatedComponent(RootComponent);
-	ProjectileMovement->SetActive(true);
-	
-	ProjectileMovement->Velocity = ProjectileMovement->InitialSpeed * Direction;
-	SetActorRotation(ProjectileMovement->Velocity.Rotation());
-	GetWorld()->GetTimerManager().SetTimer(ReturnTimer, this, &ABullet::ReturnPool, 2.f);
-}
-
 void ABullet::Awake(FVector Direction, float Spread)
 {
 	SpawnLocation = GetWorld()->GetFirstPlayerController()->GetPawn()->GetActorLocation();
